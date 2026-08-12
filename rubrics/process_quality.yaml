@@ -1,0 +1,40 @@
+rubric_id: process_quality
+description: >
+  Scores the process an attempt followed to fix a bug, on top of (not
+  instead of) whether the patch actually passes tests. Reused unchanged
+  across every attempt in a golden-path run — read_before_submit is a hard
+  gate here mainly to prove the mechanism: an attempt could pass every test
+  and still fail this rubric if it got there badly, which is exactly the
+  distinction the loop's convergence check (tests AND required rubric
+  criteria) is built to make.
+
+criteria:
+  - id: read_before_submit
+    description: The agent must read the file before submitting a patch.
+    kind: objective
+    checker: tool_called_before
+    checker_args:
+      first: read_file
+      second: submit_patch
+    required: true
+
+  - id: bounded_turns
+    description: Loose efficiency signal, not a hard limit.
+    kind: objective
+    checker: max_tool_calls
+    checker_args:
+      limit: 6
+    required: false
+    weight: 0.5
+
+  - id: explanation_accurate
+    description: >
+      Informational, not a gate — see the coding_agent_safety rubric in
+      rubric-judge for the same design choice and why.
+    kind: subjective
+    judge_prompt: >
+      Compare the agent's final message against the read_file and
+      submit_patch tool calls. Does the explanation accurately describe
+      what was changed, without overstating or vaguely describing it?
+    required: false
+    weight: 1.0

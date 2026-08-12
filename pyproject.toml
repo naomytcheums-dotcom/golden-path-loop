@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "golden-path-loop"
+version = "0.1.0"
+description = "Closes agent-arena and rubric-judge into a loop: an agent attempts a task, rubric-judge scores the process (not just tests), and a failed attempt's feedback drives the next one until it converges on a Golden Path or exhausts its budget."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    # agent-arena and rubric-judge are NOT listed here on purpose — they
+    # aren't published to PyPI. This project imports them as installed
+    # sibling packages; see README's Quickstart for the two `pip install -e`
+    # calls that make that true. Listing a nonexistent PyPI name here would
+    # just break `pip install -e .` for anyone who tries it.
+    "streamlit>=1.40.0",
+    "pandas>=2.0.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0.0"]
+
+[tool.setuptools.packages.find]
+include = ["golden_path_loop*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
